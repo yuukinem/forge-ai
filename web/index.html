@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AppleEmail 批量取件</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <p class="eyebrow">APPLEEMAIL WORKBENCH</p>
+        <h1>批量邮箱取件台</h1>
+        <p class="sub">令牌只保存在本机 Go 服务中，浏览器不接触 refresh_token。</p>
+      </div>
+      <button id="open-import" class="primary">＋ 导入邮箱</button>
+    </header>
+
+    <section class="stats">
+      <div><span>邮箱总数</span><strong id="total">0</strong></div>
+      <div><span>当前选中</span><strong id="selected-count">0</strong></div>
+      <div><span>取件成功</span><strong id="success-count">—</strong></div>
+      <div><span>取件失败</span><strong id="failure-count">—</strong></div>
+    </section>
+
+    <main>
+      <section class="panel accounts-panel">
+        <div class="panel-head">
+          <div><h2>邮箱账户</h2><p>选择账户后批量读取收件箱或垃圾箱。</p></div>
+          <input id="search" type="search" placeholder="搜索邮箱…">
+        </div>
+        <div class="toolbar">
+          <label class="check"><input id="select-all" type="checkbox"> 全选当前结果</label>
+          <div class="toolbar-actions">
+            <button id="export">导出</button>
+            <button id="delete" class="danger-ghost">删除</button>
+          </div>
+        </div>
+        <div id="account-list" class="account-list"></div>
+        <div id="empty" class="empty"><span>✦</span><h3>还没有邮箱</h3><p>导入令牌文本后即可开始批量取件。</p></div>
+      </section>
+
+      <aside class="panel fetch-panel">
+        <div class="panel-head"><div><h2>取件设置</h2><p>请求由本机后端并发转发。</p></div></div>
+        <label>邮件范围<select id="mode"><option value="all">全部邮件</option><option value="new">最新一封</option></select></label>
+        <label>邮箱文件夹<select id="mailbox"><option value="INBOX">收件箱（INBOX）</option><option value="Junk">垃圾箱（Junk）</option></select></label>
+        <label>并发数<div class="range-row"><input id="concurrency" type="range" min="1" max="20" value="5"><output id="concurrency-value">5</output></div></label>
+        <label>API 访问密码（可选）<input id="api-password" type="password" autocomplete="off" placeholder="服务端未配置时填写"></label>
+        <button id="fetch" class="primary wide">开始批量取件</button>
+        <p class="hint">网络异常及 429/5xx 会自动重试 2 次。API 返回新 refresh_token 时会自动更新本地数据。</p>
+      </aside>
+    </main>
+
+    <section id="results-panel" class="panel results-panel hidden">
+      <div class="panel-head"><div><h2>取件结果</h2><p id="result-summary"></p></div><button id="clear-results">清空结果</button></div>
+      <div id="results" class="results"></div>
+    </section>
+  </div>
+
+  <dialog id="import-dialog">
+    <form method="dialog" class="dialog-card">
+      <div class="dialog-head"><div><p class="eyebrow">BATCH IMPORT</p><h2>批量导入邮箱</h2></div><button value="cancel" class="icon-btn" aria-label="关闭">×</button></div>
+      <p>每行一个邮箱，字段顺序与官方在线工具一致。</p>
+      <code>邮箱----密码----client_id----refresh_token</code>
+      <label>分隔符<input id="delimiter" value="----" maxlength="32"></label>
+      <label id="drop-zone" class="drop-zone">拖放 TXT 文件到这里，或点击选择<input id="file" type="file" accept=".txt,text/plain"></label>
+      <textarea id="import-content" rows="10" placeholder="name@example.com----password----client_id----refresh_token"></textarea>
+      <div id="import-error" class="form-error"></div>
+      <div class="dialog-actions"><button value="cancel">取消</button><button id="do-import" type="button" class="primary">确认导入</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="mail-dialog"><div class="dialog-card mail-card"><div class="dialog-head"><div><p class="eyebrow">MAIL DETAIL</p><h2 id="mail-title">邮件详情</h2></div><button id="close-mail" class="icon-btn">×</button></div><div id="mail-content"></div></div></dialog>
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
